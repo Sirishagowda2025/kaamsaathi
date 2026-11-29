@@ -1,0 +1,39 @@
+name: Docker check
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  compose-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker compose up --build (same command the evaluators use)
+        run: docker compose up --build -d
+
+      - name: Wait for the app on localhost:3000
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000 -o /tmp/index.html; then echo "App responded after $i attempt(s)"; break; fi
+            sleep 2
+          done
+          test -s /tmp/index.html
+
+      - name: Check it is KaamSaathi, not a default server page
+        run: |
+          grep -q "KaamSaathi" /tmp/index.html
+          JS=$(grep -o '/assets/[^"]*\.js' /tmp/index.html | head -1)
+          curl -fsS -o /dev/null "http://localhost:3000$JS"
+          echo "Main page and JS bundle are served."
+
+      - name: Show container logs if anything failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down
