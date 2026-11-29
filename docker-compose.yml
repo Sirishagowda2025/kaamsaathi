@@ -1,0 +1,7 @@
+services:
+  kaamsaathi:
+    build: .
+    container_name: kaamsaathi
+    ports:
+      - "3000:80"   # open http://localhost:3000
+    restart: unless-stopped
