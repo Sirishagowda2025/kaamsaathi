@@ -19,6 +19,15 @@ describe('parseBooking', () => {
     const r = parseBooking('Tomorrow at 10 AM, book an AC repair for Ramesh.', NOW);
     expect(r.draft).toMatchObject({ customer: 'Ramesh', service: 'AC Repair', time: '10:00' });
   });
+  it('real Chrome transcript without apostrophe-s', () => {
+    const r = parseBooking('tomorrow at 10:00 a.m. AC repair at Ramesh house', NOW);
+    expect(r.draft).toMatchObject({ customer: 'Ramesh', service: 'AC Repair', date: TOMORROW, time: '10:00' });
+    expect(r.missing).toEqual([]);
+  });
+  it('does not take filler words as a name', () => {
+    expect(parseBooking('tomorrow 10 AM AC repair at the house', NOW).draft.customer).toBeUndefined();
+    expect(parseBooking('tomorrow 10 AM AC repair at my home', NOW).draft.customer).toBeUndefined();
+  });
   it('Hindi (romanised)', () => {
     const r = parseBooking('Kal subah 10 baje Ramesh ke ghar AC repair ka appointment hai.', NOW);
     expect(r.draft).toMatchObject({ customer: 'Ramesh', service: 'AC Repair', date: TOMORROW, time: '10:00' });
