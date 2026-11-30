@@ -75,6 +75,8 @@ export function parseCustomer(t: string): string | undefined {
     /\b([a-z]+)\s+(?:ke\s+ghar|ke\s+yahan|ke\s+yaha|manege|mane\s+ge|annana\s+mane)\b/i,
     /\b(?:for|with|customer|naam|name\s+is)\s+(?:mr\.?\s+|mrs\.?\s+|shri\s+)?([a-z]+)/i,
     /\bat\s+([a-z]+)['’]s\b/i,
+    // speech engines often drop the apostrophe-s: "at Ramesh house", "Ramesh home"
+    /\b([a-z]+)\s+(?:house|home|place|shop|flat|ghar|mane)\b/i,
   ];
   for (const p of pats) {
     const m = t.match(p);
